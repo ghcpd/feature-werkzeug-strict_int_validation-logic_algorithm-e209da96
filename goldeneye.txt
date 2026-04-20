@@ -1,0 +1,1477 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `2c45f408-d9b3-443e-afb4-6f4aefb6d396`  
+> - **Started:** 4/20/2026, 7:41:14 AM  
+> - **Duration:** 2m 1s  
+> - **Exported:** 4/20/2026, 7:43:16 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_2f6c6187.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_2f6c6187.txt.**
+
+/tmp/prompt_2f6c6187.txt
+
+<details>
+<summary>51 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/werkzeug
+7. - Local repo: /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo  (read & edit files here)
+8. - Docker container: bugbash-8abfa3ed  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## HTTP Range requests returning None after upgrade
+12. 
+13. Hi, I just upgraded werkzeug to the latest dev version and my file download service is now broken. I serve large files and support resume downloads via Range headers, but since the upgrade, when a client requests the last N bytes of a file (like the typical pattern browsers use when resuming), the server crashes with an AttributeError about 'NoneType' has no attribute 'ranges'.
+14. 
+15. Basically my app builds a Range object, converts it to a header string, and then parses it back (I use this for some internal routing logic). It used to work fine — something like requesting 'the last 5 bytes' of a resource. Now `parse_range_header` just returns `None` for those kinds of requests instead of a valid Range object.
+16. 
+17. I first noticed this because users were complaining that their downloads kept restarting from the beginning instead of resuming. Looking at the logs, I see the AttributeError whenever a suffix-style byte range is involved (you know, the kind where you just say 'give me the last X bytes' without specifying a start position).
+18. 
+19. Normal ranges that specify both start and end positions still work fine. It's only the suffix ranges that are broken.
+20. 
+21. I'm running Python 3.12 on Ubuntu 22.04. Could this be related to some Python version incompatibility? Or maybe a dependency update changed something? I saw there were some recent changes to how headers are handled.
+22. 
+23. This is a pretty critical issue for me since basically all download resume functionality is broken. Any partial content request that uses the 'last N bytes' pattern fails.
+24. 
+25. ## Setup (if needed)
+26. ```bash
+27. docker exec bugbash-8abfa3ed bash -c "cd /repo && pip install -e ."
+28. ```
+29. 
+30. ## Testing
+31. Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo are immediately visible
+32. in the container. No sync step is needed.
+33. ```bash
+34. docker exec bugbash-8abfa3ed bash -c "cd /repo && python3 -m pytest tests/test_datastructures.py::test_range_to_header[ranges0] tests/test_http.py::TestRange::test_range_parsing -xvs"
+35. ```
+36. 
+37. ## Workflow
+38. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo.
+39.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+40. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+41. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo.
+42. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+43.    docker exec bugbash-8abfa3ed bash -c "cd /repo && python3 -m pytest tests/test_datastructures.py::test_range_to_header[ranges0] tests/test_http.py::TestRange::test_range_parsing -xvs"
+44. 5. **Iterate** until all tests pass.
+45. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo && git diff` to output the final patch.
+46. 
+47. IMPORTANT:
+48. - Only modify files necessary to fix the bug.
+49. - Do NOT refactor or change unrelated code.
+50. - Ensure ALL existing tests still pass.
+51.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/case_metadata.json.**
+
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/case_metadata.json
+
+```
+File too large to read at once (79.9 KB). Consider using the grep tool to search within the file, or view with view_range to read specific sections.
+```
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### 💬 Copilot
+
+I’m tracing the range parsing path now and applying the smallest fix where the regression lives.
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "parse_range_header|class Range|IfRange|ContentRange",
+  "path": "/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src",
+  "output_mode": "content",
+  "glob": "*.py",
+  "n": true,
+  "C": 3,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>38 lines</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:def parse_if_range_header(value: str | None) -> ds.IfRange:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:    a :class:`~werkzeug.datastructures.IfRange` object.
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:        return ds.IfRange()
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:        return ds.IfRange(date=date)
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:    return ds.IfRange(unquote_etag(value)[0])
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:def parse_range_header(
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:    on_update: t.Callable[[ds.ContentRange], None] | None = None,
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:) -> ds.ContentRange | None:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:    :class:`~werkzeug.datastructures.ContentRange` object or `None` if
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:                      on the :class:`~werkzeug.datastructures.ContentRange`
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:        return ds.ContentRange(units, None, None, length, on_update=on_update)
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:        return ds.ContentRange(units, start, stop, length, on_update=on_update)
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/datastructures/range.py:class IfRange:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/datastructures/range.py:class Range:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/datastructures/range.py:    def make_content_range(self, length: int | None) -> ContentRange | None:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/datastructures/range.py:        """Creates a :class:`~werkzeug.datastructures.ContentRange` object
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/datastructures/range.py:            return ContentRange(self.units, rng[0], rng[1], length)
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/datastructures/range.py:    def __set_name__(self, owner: type[ContentRange], name: str) -> None:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/datastructures/range.py:    def __get__(self, instance: ContentRange, owner: type[ContentRange]) -> T: ...
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/datastructures/range.py:        self, instance: ContentRange | None, owner: type[ContentRange] | None
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/datastructures/range.py:    def __set__(self, instance: ContentRange, value: T) -> None:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/datastructures/range.py:class ContentRange:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/datastructures/range.py:        on_update: cabc.Callable[[ContentRange], None] | None = None,
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/datastructures/__init__.py:from .range import ContentRange as ContentRange
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/datastructures/__init__.py:from .range import IfRange as IfRange
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/sansio/request.py:from ..datastructures import IfRange
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/sansio/request.py:from ..http import parse_range_header
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/sansio/request.py:    def if_range(self) -> IfRange:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/sansio/request.py:            ``IfRange.date`` is timezone-aware.
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/sansio/request.py:        return parse_range_header(self.headers.get("Range"))
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/sansio/response.py:from ..datastructures import ContentRange
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/sansio/response.py:    def content_range(self) -> ContentRange:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/sansio/response.py:        :class:`~werkzeug.datastructures.ContentRange` object. Available
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/sansio/response.py:        def on_update(rng: ContentRange) -> None:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/sansio/response.py:            rv = ContentRange(None, None, None, on_update=on_update)
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/sansio/response.py:    def content_range(self, value: ContentRange | str | None) -> None:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/wrappers/response.py:from ..http import parse_range_header
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/wrappers/response.py:        parsed_range = parse_range_header(environ.get("HTTP_RANGE"))
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### ✅ `bash`
+
+**Run targeted regression tests**
+
+$ docker exec bugbash-8abfa3ed bash -lc 'cd /repo && python3 -m pytest tests/test_datastructures.py::test_range_to_header[ranges0] tests/test_http.py::TestRange::test_range_parsing -xvs'
+
+<details>
+<summary>23 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 2 items
+
+tests/test_datastructures.py::test_range_to_header[ranges0] FAILED
+
+=================================== FAILURES ===================================
+________________________ test_range_to_header[ranges0] _________________________
+
+ranges = [(0, 1), (-5, None)]
+
+    @pytest.mark.parametrize("ranges", ([(0, 1), (-5, None)], [(5, None)]))
+    def test_range_to_header(ranges):
+        header = ds.Range("byes", ranges).to_header()
+        r = http.parse_range_header(header)
+>       assert r.ranges == ranges
+E       AttributeError: 'NoneType' object has no attribute 'ranges'
+
+tests/test_datastructures.py:1105: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_datastructures.py::test_range_to_header[ranges0] - Attribut...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.54s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### 💬 Copilot
+
+I found the regression path: suffix byte ranges are being rejected during re-parse. I’m patching that logic now.
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py.**
+
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py (lines 780-930)
+
+<details>
+<summary>151 lines</summary>
+
+```
+780. 
+781.         result.append((item, q))
+782. 
+783.     return cls(result)
+784. 
+785. 
+786. _TAnyCC = t.TypeVar("_TAnyCC", bound="ds.cache_control._CacheControl")
+787. 
+788. 
+789. @t.overload
+790. def parse_cache_control_header(
+791.     value: str | None,
+792.     on_update: t.Callable[[ds.cache_control._CacheControl], None] | None = None,
+793. ) -> ds.RequestCacheControl: ...
+794. 
+795. 
+796. @t.overload
+797. def parse_cache_control_header(
+798.     value: str | None,
+799.     on_update: t.Callable[[ds.cache_control._CacheControl], None] | None = None,
+800.     cls: type[_TAnyCC] = ...,
+801. ) -> _TAnyCC: ...
+802. 
+803. 
+804. def parse_cache_control_header(
+805.     value: str | None,
+806.     on_update: t.Callable[[ds.cache_control._CacheControl], None] | None = None,
+807.     cls: type[_TAnyCC] | None = None,
+808. ) -> _TAnyCC:
+809.     """Parse a cache control header.  The RFC differs between response and
+810.     request cache control, this method does not.  It's your responsibility
+811.     to not use the wrong control statements.
+812. 
+813.     .. versionadded:: 0.5
+814.        The `cls` was added.  If not specified an immutable
+815.        :class:`~werkzeug.datastructures.RequestCacheControl` is returned.
+816. 
+817.     :param value: a cache control header to be parsed.
+818.     :param on_update: an optional callable that is called every time a value
+819.                       on the :class:`~werkzeug.datastructures.CacheControl`
+820.                       object is changed.
+821.     :param cls: the class for the returned object.  By default
+822.                 :class:`~werkzeug.datastructures.RequestCacheControl` is used.
+823.     :return: a `cls` object.
+824.     """
+825.     if cls is None:
+826.         cls = t.cast("type[_TAnyCC]", ds.RequestCacheControl)
+827. 
+828.     if not value:
+829.         return cls((), on_update)
+830. 
+831.     return cls(parse_dict_header(value), on_update)
+832. 
+833. 
+834. _TAnyCSP = t.TypeVar("_TAnyCSP", bound="ds.ContentSecurityPolicy")
+835. 
+836. 
+837. @t.overload
+838. def parse_csp_header(
+839.     value: str | None,
+840.     on_update: t.Callable[[ds.ContentSecurityPolicy], None] | None = None,
+841. ) -> ds.ContentSecurityPolicy: ...
+842. 
+843. 
+844. @t.overload
+845. def parse_csp_header(
+846.     value: str | None,
+847.     on_update: t.Callable[[ds.ContentSecurityPolicy], None] | None = None,
+848.     cls: type[_TAnyCSP] = ...,
+849. ) -> _TAnyCSP: ...
+850. 
+851. 
+852. def parse_csp_header(
+853.     value: str | None,
+854.     on_update: t.Callable[[ds.ContentSecurityPolicy], None] | None = None,
+855.     cls: type[_TAnyCSP] | None = None,
+856. ) -> _TAnyCSP:
+857.     """Parse a Content Security Policy header.
+858. 
+859.     .. versionadded:: 1.0.0
+860.        Support for Content Security Policy headers was added.
+861. 
+862.     :param value: a csp header to be parsed.
+863.     :param on_update: an optional callable that is called every time a value
+864.                       on the object is changed.
+865.     :param cls: the class for the returned object.  By default
+866.                 :class:`~werkzeug.datastructures.ContentSecurityPolicy` is used.
+867.     :return: a `cls` object.
+868.     """
+869.     if cls is None:
+870.         cls = t.cast("type[_TAnyCSP]", ds.ContentSecurityPolicy)
+871. 
+872.     if value is None:
+873.         return cls((), on_update)
+874. 
+875.     items = []
+876. 
+877.     for policy in value.split(";"):
+878.         policy = policy.strip()
+879. 
+880.         # Ignore badly formatted policies (no space)
+881.         if " " in policy:
+882.             directive, value = policy.strip().split(" ", 1)
+883.             items.append((directive.strip(), value.strip()))
+884. 
+885.     return cls(items, on_update)
+886. 
+887. 
+888. def parse_set_header(
+889.     value: str | None,
+890.     on_update: t.Callable[[ds.HeaderSet], None] | None = None,
+891. ) -> ds.HeaderSet:
+892.     """Parse a set-like header and return a
+893.     :class:`~werkzeug.datastructures.HeaderSet` object:
+894. 
+895.     >>> hs = parse_set_header('token, "quoted value"')
+896. 
+897.     The return value is an object that treats the items case-insensitively
+898.     and keeps the order of the items:
+899. 
+900.     >>> 'TOKEN' in hs
+901.     True
+902.     >>> hs.index('quoted value')
+903.     1
+904.     >>> hs
+905.     HeaderSet(['token', 'quoted value'])
+906. 
+907.     To create a header from the :class:`HeaderSet` again, use the
+908.     :func:`dump_header` function.
+909. 
+910.     :param value: a set header to be parsed.
+911.     :param on_update: an optional callable that is called every time a
+912.                       value on the :class:`~werkzeug.datastructures.HeaderSet`
+913.                       object is changed.
+914.     :return: a :class:`~werkzeug.datastructures.HeaderSet`
+915.     """
+916.     if not value:
+917.         return ds.HeaderSet(None, on_update)
+918.     return ds.HeaderSet(parse_list_header(value), on_update)
+919. 
+920. 
+921. def parse_if_range_header(value: str | None) -> ds.IfRange:
+922.     """Parses an if-range header which can be an etag or a date.  Returns
+923.     a :class:`~werkzeug.datastructures.IfRange` object.
+924. 
+925.     .. versionchanged:: 2.0
+926.         If the value represents a datetime, it is timezone-aware.
+927. 
+928.     .. versionadded:: 0.7
+929.     """
+930.     if not value:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/datastructures/range.py.**
+
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/datastructures/range.py (lines 1-240)
+
+<details>
+<summary>215 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import collections.abc as cabc
+4. import typing as t
+5. from datetime import datetime
+6. 
+7. if t.TYPE_CHECKING:
+8.     import typing_extensions as te
+9. 
+10. T = t.TypeVar("T")
+11. 
+12. 
+13. class IfRange:
+14.     """Very simple object that represents the `If-Range` header in parsed
+15.     form.  It will either have neither a etag or date or one of either but
+16.     never both.
+17. 
+18.     .. versionadded:: 0.7
+19.     """
+20. 
+21.     def __init__(self, etag: str | None = None, date: datetime | None = None):
+22.         #: The etag parsed and unquoted.  Ranges always operate on strong
+23.         #: etags so the weakness information is not necessary.
+24.         self.etag = etag
+25.         #: The date in parsed format or `None`.
+26.         self.date = date
+27. 
+28.     def to_header(self) -> str:
+29.         """Converts the object back into an HTTP header."""
+30.         if self.date is not None:
+31.             return http.http_date(self.date)
+32.         if self.etag is not None:
+33.             return http.quote_etag(self.etag)
+34.         return ""
+35. 
+36.     def __str__(self) -> str:
+37.         return self.to_header()
+38. 
+39.     def __repr__(self) -> str:
+40.         return f"<{type(self).__name__} {str(self)!r}>"
+41. 
+42. 
+43. class Range:
+44.     """Represents a ``Range`` header. All methods only support only
+45.     bytes as the unit. Stores a list of ranges if given, but the methods
+46.     only work if only one range is provided.
+47. 
+48.     :raise ValueError: If the ranges provided are invalid.
+49. 
+50.     .. versionchanged:: 0.15
+51.         The ranges passed in are validated.
+52. 
+53.     .. versionadded:: 0.7
+54.     """
+55. 
+56.     def __init__(
+57.         self, units: str, ranges: cabc.Sequence[tuple[int, int | None]]
+58.     ) -> None:
+59.         #: The units of this range.  Usually "bytes".
+60.         self.units = units
+61.         #: A list of ``(begin, end)`` tuples for the range header provided.
+62.         #: The ranges are non-inclusive.
+63.         self.ranges = ranges
+64. 
+65.         for start, end in ranges:
+66.             if start is None or (end is not None and (start < 0 or start >= end)):
+67.                 raise ValueError(f"{(start, end)} is not a valid range.")
+68. 
+69.     def range_for_length(self, length: int | None) -> tuple[int, int] | None:
+70.         """If the range is for bytes, the length is not None and there is
+71.         exactly one range and it is satisfiable it returns a ``(start, stop)``
+72.         tuple, otherwise `None`.
+73.         """
+74.         if self.units != "bytes" or length is None or len(self.ranges) != 1:
+75.             return None
+76.         start, end = self.ranges[0]
+77.         if end is None:
+78.             end = length
+79.             if start < 0:
+80.                 start += length
+81.         if http.is_byte_range_valid(start, end, length):
+82.             return start, min(end, length)
+83.         return None
+84. 
+85.     def make_content_range(self, length: int | None) -> ContentRange | None:
+86.         """Creates a :class:`~werkzeug.datastructures.ContentRange` object
+87.         from the current range and given content length.
+88.         """
+89.         rng = self.range_for_length(length)
+90.         if rng is not None:
+91.             return ContentRange(self.units, rng[0], rng[1], length)
+92.         return None
+93. 
+94.     def to_header(self) -> str:
+95.         """Converts the object back into an HTTP header."""
+96.         ranges = []
+97.         for begin, end in self.ranges:
+98.             if end is None:
+99.                 ranges.append(f"{begin}-" if begin >= 0 else str(begin))
+100.             else:
+101.                 ranges.append(f"{begin}-{end - 1}")
+102.         return f"{self.units}={','.join(ranges)}"
+103. 
+104.     def to_content_range_header(self, length: int | None) -> str | None:
+105.         """Converts the object into `Content-Range` HTTP header,
+106.         based on given length
+107.         """
+108.         range = self.range_for_length(length)
+109.         if range is not None:
+110.             return f"{self.units} {range[0]}-{range[1] - 1}/{length}"
+111.         return None
+112. 
+113.     def __str__(self) -> str:
+114.         return self.to_header()
+115. 
+116.     def __repr__(self) -> str:
+117.         return f"<{type(self).__name__} {str(self)!r}>"
+118. 
+119. 
+120. class _CallbackProperty(t.Generic[T]):
+121.     def __set_name__(self, owner: type[ContentRange], name: str) -> None:
+122.         self.attr = f"_{name}"
+123. 
+124.     @t.overload
+125.     def __get__(self, instance: None, owner: None) -> te.Self: ...
+126.     @t.overload
+127.     def __get__(self, instance: ContentRange, owner: type[ContentRange]) -> T: ...
+128.     def __get__(
+129.         self, instance: ContentRange | None, owner: type[ContentRange] | None
+130.     ) -> te.Self | T:
+131.         if instance is None:
+132.             return self
+133. 
+134.         return instance.__dict__[self.attr]  # type: ignore[no-any-return]
+135. 
+136.     def __set__(self, instance: ContentRange, value: T) -> None:
+137.         instance.__dict__[self.attr] = value
+138. 
+139.         if instance.on_update is not None:
+140.             instance.on_update(instance)
+141. 
+142. 
+143. class ContentRange:
+144.     """Represents the content range header.
+145. 
+146.     .. versionadded:: 0.7
+147.     """
+148. 
+149.     def __init__(
+150.         self,
+151.         units: str | None,
+152.         start: int | None,
+153.         stop: int | None,
+154.         length: int | None = None,
+155.         on_update: cabc.Callable[[ContentRange], None] | None = None,
+156.     ) -> None:
+157.         self.on_update = on_update
+158.         self.set(start, stop, length, units)
+159. 
+160.     #: The units to use, usually "bytes"
+161.     units: str | None = _CallbackProperty()  # type: ignore[assignment]
+162.     #: The start point of the range or `None`.
+163.     start: int | None = _CallbackProperty()  # type: ignore[assignment]
+164.     #: The stop point of the range (non-inclusive) or `None`.  Can only be
+165.     #: `None` if also start is `None`.
+166.     stop: int | None = _CallbackProperty()  # type: ignore[assignment]
+167.     #: The length of the range or `None`.
+168.     length: int | None = _CallbackProperty()  # type: ignore[assignment]
+169. 
+170.     def set(
+171.         self,
+172.         start: int | None,
+173.         stop: int | None,
+174.         length: int | None = None,
+175.         units: str | None = "bytes",
+176.     ) -> None:
+177.         """Simple method to update the ranges."""
+178.         assert http.is_byte_range_valid(start, stop, length), "Bad range provided"
+179.         self._units: str | None = units
+180.         self._start: int | None = start
+181.         self._stop: int | None = stop
+182.         self._length: int | None = length
+183.         if self.on_update is not None:
+184.             self.on_update(self)
+185. 
+186.     def unset(self) -> None:
+187.         """Sets the units to `None` which indicates that the header should
+188.         no longer be used.
+189.         """
+190.         self.set(None, None, units=None)
+191. 
+192.     def to_header(self) -> str:
+193.         if self._units is None:
+194.             return ""
+195.         if self._length is None:
+196.             length: str | int = "*"
+197.         else:
+198.             length = self._length
+199.         if self._start is None:
+200.             return f"{self._units} */{length}"
+201.         return f"{self._units} {self._start}-{self._stop - 1}/{length}"  # type: ignore[operator]
+202. 
+203.     def __bool__(self) -> bool:
+204.         return self._units is not None
+205. 
+206.     def __str__(self) -> str:
+207.         return self.to_header()
+208. 
+209.     def __repr__(self) -> str:
+210.         return f"<{type(self).__name__} {str(self)!r}>"
+211. 
+212. 
+213. # circular dependencies
+214. from .. import http  # noqa: E402
+215.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py.**
+
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py (lines 930-1035)
+
+<details>
+<summary>106 lines</summary>
+
+```
+930.     if not value:
+931.         return ds.IfRange()
+932.     date = parse_date(value)
+933.     if date is not None:
+934.         return ds.IfRange(date=date)
+935.     # drop weakness information
+936.     return ds.IfRange(unquote_etag(value)[0])
+937. 
+938. 
+939. def parse_range_header(
+940.     value: str | None, make_inclusive: bool = True
+941. ) -> ds.Range | None:
+942.     """Parses a range header into a :class:`~werkzeug.datastructures.Range`
+943.     object.  If the header is missing or malformed `None` is returned.
+944.     `ranges` is a list of ``(start, stop)`` tuples where the ranges are
+945.     non-inclusive.
+946. 
+947.     .. versionadded:: 0.7
+948.     """
+949.     if not value or "=" not in value:
+950.         return None
+951. 
+952.     ranges = []
+953.     last_end = 0
+954.     units, rng = value.split("=", 1)
+955.     units = units.strip().lower()
+956. 
+957.     for item in rng.split(","):
+958.         item = item.strip()
+959.         if "-" not in item:
+960.             return None
+961.         if item.startswith("-"):
+962.             if last_end < 0:
+963.                 return None
+964.             try:
+965.                 begin = _plain_int(item)
+966.             except ValueError:
+967.                 return None
+968.             end = None
+969.             last_end = -1
+970.         elif "-" in item:
+971.             begin_str, end_str = item.split("-", 1)
+972.             begin_str = begin_str.strip()
+973.             end_str = end_str.strip()
+974. 
+975.             try:
+976.                 begin = _plain_int(begin_str)
+977.             except ValueError:
+978.                 return None
+979. 
+980.             if begin < last_end or last_end < 0:
+981.                 return None
+982.             if end_str:
+983.                 try:
+984.                     end = _plain_int(end_str) + 1
+985.                 except ValueError:
+986.                     return None
+987. 
+988.                 if begin >= end:
+989.                     return None
+990.             else:
+991.                 end = None
+992.             last_end = end if end is not None else -1
+993.         ranges.append((begin, end))
+994. 
+995.     return ds.Range(units, ranges)
+996. 
+997. 
+998. def parse_content_range_header(
+999.     value: str | None,
+1000.     on_update: t.Callable[[ds.ContentRange], None] | None = None,
+1001. ) -> ds.ContentRange | None:
+1002.     """Parses a range header into a
+1003.     :class:`~werkzeug.datastructures.ContentRange` object or `None` if
+1004.     parsing is not possible.
+1005. 
+1006.     .. versionadded:: 0.7
+1007. 
+1008.     :param value: a content range header to be parsed.
+1009.     :param on_update: an optional callable that is called every time a value
+1010.                       on the :class:`~werkzeug.datastructures.ContentRange`
+1011.                       object is changed.
+1012.     """
+1013.     if value is None:
+1014.         return None
+1015.     try:
+1016.         units, rangedef = (value or "").strip().split(None, 1)
+1017.     except ValueError:
+1018.         return None
+1019. 
+1020.     if "/" not in rangedef:
+1021.         return None
+1022.     rng, length_str = rangedef.split("/", 1)
+1023.     if length_str == "*":
+1024.         length = None
+1025.     else:
+1026.         try:
+1027.             length = _plain_int(length_str)
+1028.         except ValueError:
+1029.             return None
+1030. 
+1031.     if rng == "*":
+1032.         if not is_byte_range_valid(None, None, length):
+1033.             return None
+1034. 
+1035.         return ds.ContentRange(units, None, None, length, on_update=on_update)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "is_byte_range_valid",
+  "path": "/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug",
+  "output_mode": "content",
+  "glob": "*.py",
+  "n": true,
+  "C": 3,
+  "head_limit": 80
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:        if not is_byte_range_valid(None, None, length):
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:    if is_byte_range_valid(start, stop, length):
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:def is_byte_range_valid(
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/datastructures/range.py:        if http.is_byte_range_valid(start, end, length):
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/datastructures/range.py:        assert http.is_byte_range_valid(start, stop, length), "Bad range provided"
+```
+
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py.**
+
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py (lines 730-780)
+
+<details>
+<summary>51 lines</summary>
+
+```
+730. def parse_accept_header(value: str | None, cls: type[_TAnyAccept]) -> _TAnyAccept: ...
+731. 
+732. 
+733. def parse_accept_header(
+734.     value: str | None, cls: type[_TAnyAccept] | None = None
+735. ) -> _TAnyAccept:
+736.     """Parse an ``Accept`` header according to
+737.     `RFC 9110 <https://httpwg.org/specs/rfc9110.html#field.accept>`__.
+738. 
+739.     Returns an :class:`.Accept` instance, which can sort and inspect items based on
+740.     their quality parameter. When parsing ``Accept-Charset``, ``Accept-Encoding``, or
+741.     ``Accept-Language``, pass the appropriate :class:`.Accept` subclass.
+742. 
+743.     :param value: The header value to parse.
+744.     :param cls: The :class:`.Accept` class to wrap the result in.
+745.     :return: An instance of ``cls``.
+746. 
+747.     .. versionchanged:: 2.3
+748.         Parse according to RFC 9110. Items with invalid ``q`` values are skipped.
+749.     """
+750.     if cls is None:
+751.         cls = t.cast(type[_TAnyAccept], ds.Accept)
+752. 
+753.     if not value:
+754.         return cls(None)
+755. 
+756.     result = []
+757. 
+758.     for item in parse_list_header(value):
+759.         item, options = parse_options_header(item)
+760. 
+761.         if "q" in options:
+762.             # pop q, remaining options are reconstructed
+763.             q_str = options.pop("q").strip()
+764. 
+765.             if _q_value_re.fullmatch(q_str) is None:
+766.                 # ignore an invalid q
+767.                 continue
+768. 
+769.             q = float(q_str)
+770. 
+771.             if q < 0 or q > 1:
+772.                 # ignore an invalid q
+773.                 continue
+774.         else:
+775.             q = 1
+776. 
+777.         if options:
+778.             # reconstruct the media type with any options
+779.             item = dump_options_header(item, options)
+780.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py.**
+
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py (lines 1370-1425)
+
+<details>
+<summary>56 lines</summary>
+
+```
+1370. _cookie_no_quote_re = re.compile(r"[\w!#$%&'()*+\-./:<=>?@\[\]^`{|}~]*", re.A)
+1371. _cookie_slash_re = re.compile(rb"[\x00-\x19\",;\\\x7f-\xff]", re.A)
+1372. _cookie_slash_map = {b'"': b'\\"', b"\\": b"\\\\"}
+1373. _cookie_slash_map.update(
+1374.     (v.to_bytes(1, "big"), b"\\%03o" % v)
+1375.     for v in [*range(0x20), *b",;", *range(0x7F, 256)]
+1376. )
+1377. 
+1378. 
+1379. def dump_cookie(
+1380.     key: str,
+1381.     value: str = "",
+1382.     max_age: timedelta | int | None = None,
+1383.     expires: str | datetime | int | float | None = None,
+1384.     path: str | None = "/",
+1385.     domain: str | None = None,
+1386.     secure: bool = False,
+1387.     httponly: bool = False,
+1388.     sync_expires: bool = True,
+1389.     max_size: int = 4093,
+1390.     samesite: str | None = None,
+1391.     partitioned: bool = False,
+1392. ) -> str:
+1393.     """Create a Set-Cookie header without the ``Set-Cookie`` prefix.
+1394. 
+1395.     The return value is usually restricted to ascii as the vast majority
+1396.     of values are properly escaped, but that is no guarantee. It's
+1397.     tunneled through latin1 as required by :pep:`3333`.
+1398. 
+1399.     The return value is not ASCII safe if the key contains unicode
+1400.     characters.  This is technically against the specification but
+1401.     happens in the wild.  It's strongly recommended to not use
+1402.     non-ASCII values for the keys.
+1403. 
+1404.     :param max_age: should be a number of seconds, or `None` (default) if
+1405.                     the cookie should last only as long as the client's
+1406.                     browser session.  Additionally `timedelta` objects
+1407.                     are accepted, too.
+1408.     :param expires: should be a `datetime` object or unix timestamp.
+1409.     :param path: limits the cookie to a given path, per default it will
+1410.                  span the whole domain.
+1411.     :param domain: Use this if you want to set a cross-domain cookie. For
+1412.                    example, ``domain="example.com"`` will set a cookie
+1413.                    that is readable by the domain ``www.example.com``,
+1414.                    ``foo.example.com`` etc. Otherwise, a cookie will only
+1415.                    be readable by the domain that set it.
+1416.     :param secure: The cookie will only be available via HTTPS
+1417.     :param httponly: disallow JavaScript to access the cookie.  This is an
+1418.                      extension to the cookie standard and probably not
+1419.                      supported by all browsers.
+1420.     :param charset: the encoding for string values.
+1421.     :param sync_expires: automatically set expires if max_age is defined
+1422.                          but expires not.
+1423.     :param max_size: Warn if the final header value exceeds this size. The
+1424.         default, 4093, should be safely `supported by most browsers
+1425.         <cookie_>`_. Set to 0 to disable this check.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 40s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "def is_byte_range_valid\\(",
+  "path": "/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py",
+  "output_mode": "content",
+  "n": true,
+  "A": 20,
+  "B": 3
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:def is_byte_range_valid(
+```
+
+
+---
+
+<sub>⏱️ 55s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "def _plain_int|_plain_int\\(",
+  "path": "/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug",
+  "output_mode": "content",
+  "glob": "*.py",
+  "n": true,
+  "A": 12,
+  "B": 6,
+  "head_limit": 120
+}
+```
+
+</details>
+
+<details>
+<summary>10 lines</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/_internal.py:def _plain_int(value: str) -> int:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:                begin = _plain_int(item)
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:                begin = _plain_int(begin_str)
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:                    end = _plain_int(end_str) + 1
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:            length = _plain_int(length_str)
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:        start = _plain_int(start_str)
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:        stop = _plain_int(stop_str) + 1
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/sansio/utils.py:        return max(0, _plain_int(http_content_length))
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/formparser.py:            content_length = _plain_int(event.headers["content-length"])
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/datastructures/file_storage.py:                return _plain_int(self.headers["content-length"])
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 55s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "strict_int|strict.*int",
+  "path": "/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src",
+  "output_mode": "content",
+  "glob": "*.py",
+  "n": true,
+  "A": 4,
+  "B": 4,
+  "head_limit": 120
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/middleware/profiler.py:        restrictions: t.Iterable[str | int | float] = (),
+```
+
+
+---
+
+<sub>⏱️ 57s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/_internal.py.**
+
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/_internal.py (lines 1-120)
+
+<details>
+<summary>120 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import logging
+4. import re
+5. import sys
+6. import typing as t
+7. from datetime import datetime
+8. from datetime import timezone
+9. 
+10. if t.TYPE_CHECKING:
+11.     from _typeshed.wsgi import WSGIEnvironment
+12. 
+13.     from .wrappers.request import Request
+14. 
+15. _logger: logging.Logger | None = None
+16. 
+17. 
+18. class _Missing:
+19.     def __repr__(self) -> str:
+20.         return "no value"
+21. 
+22.     def __reduce__(self) -> str:
+23.         return "_missing"
+24. 
+25. 
+26. _missing = _Missing()
+27. 
+28. 
+29. def _wsgi_decoding_dance(s: str) -> str:
+30.     return s.encode("latin1").decode(errors="replace")
+31. 
+32. 
+33. def _wsgi_encoding_dance(s: str) -> str:
+34.     return s.encode().decode("latin1")
+35. 
+36. 
+37. def _get_environ(obj: WSGIEnvironment | Request) -> WSGIEnvironment:
+38.     env = getattr(obj, "environ", obj)
+39.     assert isinstance(env, dict), (
+40.         f"{type(obj).__name__!r} is not a WSGI environment (has to be a dict)"
+41.     )
+42.     return env
+43. 
+44. 
+45. def _has_level_handler(logger: logging.Logger) -> bool:
+46.     """Check if there is a handler in the logging chain that will handle
+47.     the given logger's effective level.
+48.     """
+49.     level = logger.getEffectiveLevel()
+50.     current = logger
+51. 
+52.     while current:
+53.         if any(handler.level <= level for handler in current.handlers):
+54.             return True
+55. 
+56.         if not current.propagate:
+57.             break
+58. 
+59.         current = current.parent  # type: ignore
+60. 
+61.     return False
+62. 
+63. 
+64. class _ColorStreamHandler(logging.StreamHandler):  # type: ignore[type-arg]
+65.     """On Windows, wrap stream with Colorama for ANSI style support."""
+66. 
+67.     def __init__(self) -> None:
+68.         try:
+69.             import colorama
+70.         except ImportError:
+71.             stream = None
+72.         else:
+73.             stream = colorama.AnsiToWin32(sys.stderr)
+74. 
+75.         super().__init__(stream)
+76. 
+77. 
+78. def _log(type: str, message: str, *args: t.Any, **kwargs: t.Any) -> None:
+79.     """Log a message to the 'werkzeug' logger.
+80. 
+81.     The logger is created the first time it is needed. If there is no
+82.     level set, it is set to :data:`logging.INFO`. If there is no handler
+83.     for the logger's effective level, a :class:`logging.StreamHandler`
+84.     is added.
+85.     """
+86.     global _logger
+87. 
+88.     if _logger is None:
+89.         _logger = logging.getLogger("werkzeug")
+90. 
+91.         if _logger.level == logging.NOTSET:
+92.             _logger.setLevel(logging.INFO)
+93. 
+94.         if not _has_level_handler(_logger):
+95.             _logger.addHandler(_ColorStreamHandler())
+96. 
+97.     getattr(_logger, type)(message.rstrip(), *args, **kwargs)
+98. 
+99. 
+100. @t.overload
+101. def _dt_as_utc(dt: None) -> None: ...
+102. 
+103. 
+104. @t.overload
+105. def _dt_as_utc(dt: datetime) -> datetime: ...
+106. 
+107. 
+108. def _dt_as_utc(dt: datetime | None) -> datetime | None:
+109.     if dt is None:
+110.         return dt
+111. 
+112.     if dt.tzinfo is None:
+113.         return dt.replace(tzinfo=timezone.utc)
+114.     elif dt.tzinfo != timezone.utc:
+115.         return dt.astimezone(timezone.utc)
+116. 
+117.     return dt
+118. 
+119. 
+120. _TAccessorValue = t.TypeVar("_TAccessorValue")
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/_internal.py.**
+
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/_internal.py (lines 120-200)
+
+<details>
+<summary>81 lines</summary>
+
+```
+120. _TAccessorValue = t.TypeVar("_TAccessorValue")
+121. 
+122. 
+123. class _DictAccessorProperty(t.Generic[_TAccessorValue]):
+124.     """Baseclass for `environ_property` and `header_property`."""
+125. 
+126.     read_only = False
+127. 
+128.     def __init__(
+129.         self,
+130.         name: str,
+131.         default: _TAccessorValue | None = None,
+132.         load_func: t.Callable[[str], _TAccessorValue] | None = None,
+133.         dump_func: t.Callable[[_TAccessorValue], str] | None = None,
+134.         read_only: bool | None = None,
+135.         doc: str | None = None,
+136.     ) -> None:
+137.         self.name = name
+138.         self.default = default
+139.         self.load_func = load_func
+140.         self.dump_func = dump_func
+141.         if read_only is not None:
+142.             self.read_only = read_only
+143.         self.__doc__ = doc
+144. 
+145.     def lookup(self, instance: t.Any) -> t.MutableMapping[str, t.Any]:
+146.         raise NotImplementedError
+147. 
+148.     @t.overload
+149.     def __get__(
+150.         self, instance: None, owner: type
+151.     ) -> _DictAccessorProperty[_TAccessorValue]: ...
+152. 
+153.     @t.overload
+154.     def __get__(self, instance: t.Any, owner: type) -> _TAccessorValue: ...
+155. 
+156.     def __get__(
+157.         self, instance: t.Any | None, owner: type
+158.     ) -> _TAccessorValue | _DictAccessorProperty[_TAccessorValue]:
+159.         if instance is None:
+160.             return self
+161. 
+162.         storage = self.lookup(instance)
+163. 
+164.         if self.name not in storage:
+165.             return self.default  # type: ignore
+166. 
+167.         value = storage[self.name]
+168. 
+169.         if self.load_func is not None:
+170.             try:
+171.                 return self.load_func(value)
+172.             except (ValueError, TypeError):
+173.                 return self.default  # type: ignore
+174. 
+175.         return value  # type: ignore
+176. 
+177.     def __set__(self, instance: t.Any, value: _TAccessorValue) -> None:
+178.         if self.read_only:
+179.             raise AttributeError("read only property")
+180. 
+181.         if self.dump_func is not None:
+182.             self.lookup(instance)[self.name] = self.dump_func(value)
+183.         else:
+184.             self.lookup(instance)[self.name] = value
+185. 
+186.     def __delete__(self, instance: t.Any) -> None:
+187.         if self.read_only:
+188.             raise AttributeError("read only property")
+189. 
+190.         self.lookup(instance).pop(self.name, None)
+191. 
+192.     def __repr__(self) -> str:
+193.         return f"<{type(self).__name__} {self.name}>"
+194. 
+195. 
+196. _plain_int_re = re.compile(r"\d+", re.ASCII)
+197. 
+198. 
+199. def _plain_int(value: str) -> int:
+200.     """Parse an int only if it is only ASCII digits.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 4s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/_internal.py.**
+
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/_internal.py (lines 196-225)
+
+<details>
+<summary>17 lines</summary>
+
+```
+196. _plain_int_re = re.compile(r"\d+", re.ASCII)
+197. 
+198. 
+199. def _plain_int(value: str) -> int:
+200.     """Parse an int only if it is only ASCII digits.
+201. 
+202.     This disallows ``+``, ``-``, ``_``, and non-ASCII digits, which are accepted by
+203.     ``int`` but are not allowed in HTTP header values such as Content-Length and ports.
+204. 
+205.     Any leading or trailing whitespace is stripped
+206.     """
+207.     value = value.strip()
+208.     if _plain_int_re.fullmatch(value) is None:
+209.         raise ValueError
+210. 
+211.     return int(value)
+212.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 15s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "def is_byte_range_valid\\(|return .*is_byte_range_valid|is_byte_range_valid\\(",
+  "path": "/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py",
+  "output_mode": "content",
+  "n": true,
+  "A": 40,
+  "B": 5,
+  "head_limit": 120
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:        if not is_byte_range_valid(None, None, length):
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:    if is_byte_range_valid(start, stop, length):
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py:def is_byte_range_valid(
+```
+
+
+---
+
+<sub>⏱️ 1m 27s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py\n@@\n         if item.startswith(\"-\"):\n             if last_end < 0:\n                 return None\n             try:\n-                begin = _plain_int(item)\n+                begin = -_plain_int(item[1:])\n             except ValueError:\n                 return None\n             end = None\n             last_end = -1\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo/src/werkzeug/http.py
+```
+
+
+---
+
+<sub>⏱️ 1m 36s</sub>
+
+### 💬 Copilot
+
+The fix is in; I’m running the range regression and the broader suite to make sure the behavior is restored cleanly.
+
+---
+
+<sub>⏱️ 1m 48s</sub>
+
+### ✅ `bash`
+
+**Run regression and full test suite**
+
+$ docker exec bugbash-8abfa3ed bash -lc 'cd /repo && python3 -m pytest tests/test_datastructures.py::test_range_to_header[ranges0] tests/test_http.py::TestRange::test_range_parsing -xvs && python3 -m pytest -q'
+
+<details>
+<summary>26 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 2 items
+
+tests/test_datastructures.py::test_range_to_header[ranges0] PASSED
+tests/test_http.py::TestRange::test_range_parsing PASSED
+
+============================== 2 passed in 0.06s ===============================
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 29%]
+........................................................................ [ 36%]
+........................................................................ [ 43%]
+........................................................................ [ 51%]
+........................................................................ [ 58%]
+........................................................................ [ 65%]
+........................................................................ [ 73%]
+........................................................................ [ 80%]
+........................................................................ [ 87%]
+........................................................................ [ 95%]
+................................................                         [100%]
+984 passed in 10.22s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 53s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_goldeneye_8zlsrwpt/repo && git --no-pager diff -- src/werkzeug/http.py
+
+<details>
+<summary>14 lines</summary>
+
+```diff
+diff --git a/src/werkzeug/http.py b/src/werkzeug/http.py
+index b76d917..ef1db08 100644
+--- a/src/werkzeug/http.py
++++ b/src/werkzeug/http.py
+@@ -962,7 +962,7 @@ def parse_range_header(
+             if last_end < 0:
+                 return None
+             try:
+-                begin = _plain_int(item)
++                begin = -_plain_int(item[1:])
+             except ValueError:
+                 return None
+             end = None
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 1s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `src/werkzeug/http.py`: suffix byte ranges such as `bytes=-5` are parsed correctly again instead of being rejected by the newer strict integer validation.
+
+That restores `Range(...).to_header()` / `parse_range_header(...)` round-tripping for resume-download style requests, so suffix-based partial content handling no longer returns `None`.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
