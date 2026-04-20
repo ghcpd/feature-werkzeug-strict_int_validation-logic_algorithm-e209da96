@@ -1,0 +1,50 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/werkzeug
+- Local repo: /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo  (read & edit files here)
+- Docker container: bugbash-aac57409  (test here, repo mounted at /repo)
+
+## Problem Statement
+## HTTP Range requests returning None after upgrade
+
+Hi, I just upgraded werkzeug to the latest dev version and my file download service is now broken. I serve large files and support resume downloads via Range headers, but since the upgrade, when a client requests the last N bytes of a file (like the typical pattern browsers use when resuming), the server crashes with an AttributeError about 'NoneType' has no attribute 'ranges'.
+
+Basically my app builds a Range object, converts it to a header string, and then parses it back (I use this for some internal routing logic). It used to work fine — something like requesting 'the last 5 bytes' of a resource. Now `parse_range_header` just returns `None` for those kinds of requests instead of a valid Range object.
+
+I first noticed this because users were complaining that their downloads kept restarting from the beginning instead of resuming. Looking at the logs, I see the AttributeError whenever a suffix-style byte range is involved (you know, the kind where you just say 'give me the last X bytes' without specifying a start position).
+
+Normal ranges that specify both start and end positions still work fine. It's only the suffix ranges that are broken.
+
+I'm running Python 3.12 on Ubuntu 22.04. Could this be related to some Python version incompatibility? Or maybe a dependency update changed something? I saw there were some recent changes to how headers are handled.
+
+This is a pretty critical issue for me since basically all download resume functionality is broken. Any partial content request that uses the 'last N bytes' pattern fails.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-aac57409 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-aac57409 bash -c "cd /repo && python3 -m pytest tests/test_datastructures.py::test_range_to_header[ranges0] tests/test_http.py::TestRange::test_range_parsing -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-aac57409 bash -c "cd /repo && python3 -m pytest tests/test_datastructures.py::test_range_to_header[ranges0] tests/test_http.py::TestRange::test_range_parsing -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
