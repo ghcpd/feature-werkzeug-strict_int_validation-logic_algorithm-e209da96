@@ -1,0 +1,467 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `3c03c0d3-99f5-4495-adc7-4f5fd3253126`  
+> - **Started:** 4/20/2026, 7:41:14 AM  
+> - **Duration:** 1m 5s  
+> - **Exported:** 4/20/2026, 7:42:20 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_ee00f34b.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_ee00f34b.txt.**
+
+/tmp/prompt_ee00f34b.txt
+
+<details>
+<summary>51 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/werkzeug
+7. - Local repo: /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo  (read & edit files here)
+8. - Docker container: bugbash-aac57409  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## HTTP Range requests returning None after upgrade
+12. 
+13. Hi, I just upgraded werkzeug to the latest dev version and my file download service is now broken. I serve large files and support resume downloads via Range headers, but since the upgrade, when a client requests the last N bytes of a file (like the typical pattern browsers use when resuming), the server crashes with an AttributeError about 'NoneType' has no attribute 'ranges'.
+14. 
+15. Basically my app builds a Range object, converts it to a header string, and then parses it back (I use this for some internal routing logic). It used to work fine — something like requesting 'the last 5 bytes' of a resource. Now `parse_range_header` just returns `None` for those kinds of requests instead of a valid Range object.
+16. 
+17. I first noticed this because users were complaining that their downloads kept restarting from the beginning instead of resuming. Looking at the logs, I see the AttributeError whenever a suffix-style byte range is involved (you know, the kind where you just say 'give me the last X bytes' without specifying a start position).
+18. 
+19. Normal ranges that specify both start and end positions still work fine. It's only the suffix ranges that are broken.
+20. 
+21. I'm running Python 3.12 on Ubuntu 22.04. Could this be related to some Python version incompatibility? Or maybe a dependency update changed something? I saw there were some recent changes to how headers are handled.
+22. 
+23. This is a pretty critical issue for me since basically all download resume functionality is broken. Any partial content request that uses the 'last N bytes' pattern fails.
+24. 
+25. ## Setup (if needed)
+26. ```bash
+27. docker exec bugbash-aac57409 bash -c "cd /repo && pip install -e ."
+28. ```
+29. 
+30. ## Testing
+31. Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo are immediately visible
+32. in the container. No sync step is needed.
+33. ```bash
+34. docker exec bugbash-aac57409 bash -c "cd /repo && python3 -m pytest tests/test_datastructures.py::test_range_to_header[ranges0] tests/test_http.py::TestRange::test_range_parsing -xvs"
+35. ```
+36. 
+37. ## Workflow
+38. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo.
+39.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+40. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+41. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo.
+42. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+43.    docker exec bugbash-aac57409 bash -c "cd /repo && python3 -m pytest tests/test_datastructures.py::test_range_to_header[ranges0] tests/test_http.py::TestRange::test_range_parsing -xvs"
+44. 5. **Iterate** until all tests pass.
+45. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo && git diff` to output the final patch.
+46. 
+47. IMPORTANT:
+48. - Only modify files necessary to fix the bug.
+49. - Do NOT refactor or change unrelated code.
+50. - Ensure ALL existing tests still pass.
+51.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src**
+
+"parse_range_header" (/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src)
+
+```
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/http.py
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/sansio/request.py
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/wrappers/response.py
+```
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src**
+
+"suffix" in *.py (/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src)
+
+<details>
+<summary>7 matches</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/test.py
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/sansio/multipart.py
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/sansio/utils.py
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/routing/rules.py
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/routing/matcher.py
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/routing/map.py
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/wsgi.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/http.py**
+
+"parse_range_header" (/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/http.py)
+
+<details>
+<summary>7 matches</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/http.py-936-    return ds.IfRange(unquote_etag(value)[0])
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/http.py-937-
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/http.py-938-
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/http.py:939:def parse_range_header(
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/http.py-940-    value: str | None, make_inclusive: bool = True
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/http.py-941-) -> ds.Range | None:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/http.py-942-    """Parses a range header into a :class:`~werkzeug.datastructures.Range`
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/http.py.**
+
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/http.py (lines 939-1020)
+
+<details>
+<summary>82 lines</summary>
+
+```
+939. def parse_range_header(
+940.     value: str | None, make_inclusive: bool = True
+941. ) -> ds.Range | None:
+942.     """Parses a range header into a :class:`~werkzeug.datastructures.Range`
+943.     object.  If the header is missing or malformed `None` is returned.
+944.     `ranges` is a list of ``(start, stop)`` tuples where the ranges are
+945.     non-inclusive.
+946. 
+947.     .. versionadded:: 0.7
+948.     """
+949.     if not value or "=" not in value:
+950.         return None
+951. 
+952.     ranges = []
+953.     last_end = 0
+954.     units, rng = value.split("=", 1)
+955.     units = units.strip().lower()
+956. 
+957.     for item in rng.split(","):
+958.         item = item.strip()
+959.         if "-" not in item:
+960.             return None
+961.         if item.startswith("-"):
+962.             if last_end < 0:
+963.                 return None
+964.             try:
+965.                 begin = _plain_int(item)
+966.             except ValueError:
+967.                 return None
+968.             end = None
+969.             last_end = -1
+970.         elif "-" in item:
+971.             begin_str, end_str = item.split("-", 1)
+972.             begin_str = begin_str.strip()
+973.             end_str = end_str.strip()
+974. 
+975.             try:
+976.                 begin = _plain_int(begin_str)
+977.             except ValueError:
+978.                 return None
+979. 
+980.             if begin < last_end or last_end < 0:
+981.                 return None
+982.             if end_str:
+983.                 try:
+984.                     end = _plain_int(end_str) + 1
+985.                 except ValueError:
+986.                     return None
+987. 
+988.                 if begin >= end:
+989.                     return None
+990.             else:
+991.                 end = None
+992.             last_end = end if end is not None else -1
+993.         ranges.append((begin, end))
+994. 
+995.     return ds.Range(units, ranges)
+996. 
+997. 
+998. def parse_content_range_header(
+999.     value: str | None,
+1000.     on_update: t.Callable[[ds.ContentRange], None] | None = None,
+1001. ) -> ds.ContentRange | None:
+1002.     """Parses a range header into a
+1003.     :class:`~werkzeug.datastructures.ContentRange` object or `None` if
+1004.     parsing is not possible.
+1005. 
+1006.     .. versionadded:: 0.7
+1007. 
+1008.     :param value: a content range header to be parsed.
+1009.     :param on_update: an optional callable that is called every time a value
+1010.                       on the :class:`~werkzeug.datastructures.ContentRange`
+1011.                       object is changed.
+1012.     """
+1013.     if value is None:
+1014.         return None
+1015.     try:
+1016.         units, rangedef = (value or "").strip().split(None, 1)
+1017.     except ValueError:
+1018.         return None
+1019. 
+1020.     if "/" not in rangedef:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### 💬 Copilot
+
+Now let me check what `_plain_int` does — that's likely where the bug is, since suffix ranges like `-5` would produce a negative number:
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/http.py**
+
+"def _plain_int" (/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/http.py)
+
+```
+No matches found.
+```
+
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug**
+
+"_plain_int" (/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug)
+
+<details>
+<summary>6 matches</summary>
+
+```
+Output too large to read at once (38.2 KB). Saved to: /tmp/copilot-tool-output-1776670904564-493aae.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-186-    def __delete__(self, instance: t.Any) -> None:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-187-        if self.read_only:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-188-
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py**
+
+"_plain_int" (/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py)
+
+<details>
+<summary>26 matches</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-186-    def __delete__(self, instance: t.Any) -> None:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-187-        if self.read_only:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-188-            raise AttributeError("read only property")
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-189-
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-190-        self.lookup(instance).pop(self.name, None)
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-191-
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-192-    def __repr__(self) -> str:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-193-        return f"<{type(self).__name__} {self.name}>"
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-194-
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-195-
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py:196:_plain_int_re = re.compile(r"\d+", re.ASCII)
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-197-
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-198-
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py:199:def _plain_int(value: str) -> int:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-200-    """Parse an int only if it is only ASCII digits.
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-201-
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-202-    This disallows ``+``, ``-``, ``_``, and non-ASCII digits, which are accepted by
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-203-    ``int`` but are not allowed in HTTP header values such as Content-Length and ports.
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-204-
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-205-    Any leading or trailing whitespace is stripped
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-206-    """
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-207-    value = value.strip()
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py:208:    if _plain_int_re.fullmatch(value) is None:
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-209-        raise ValueError
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-210-
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/_internal.py-211-    return int(value)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### 💬 Copilot
+
+Found the bug. `_plain_int` rejects `-` signs (only allows ASCII digits), but suffix ranges like `-5` pass the whole string including the `-` to `_plain_int`. The fix: strip the `-` prefix and negate separately.
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/http.py.**
+
+/tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/http.py
+
+```
+File /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo/src/werkzeug/http.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 53s</sub>
+
+### 💬 Copilot
+
+Now let me run the tests:
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ✅ `bash`
+
+**Run specified tests**
+
+$ docker exec bugbash-aac57409 bash -c "cd /repo && python3 -m pytest tests/test_datastructures.py::test_range_to_header[ranges0] tests/test_http.py::TestRange::test_range_parsing -xvs" 2>&1
+
+<details>
+<summary>11 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 2 items
+
+tests/test_datastructures.py::test_range_to_header[ranges0] PASSED
+tests/test_http.py::TestRange::test_range_parsing PASSED
+
+============================== 2 passed in 0.47s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 58s</sub>
+
+### 💬 Copilot
+
+Both tests pass. Let me verify the final diff:
+
+---
+
+<sub>⏱️ 58s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-werkzeug-strict_int_validation-logic_algorithm-e209da96_claude-opus-4.6_1k8isck_/repo && git diff
+
+<details>
+<summary>14 lines</summary>
+
+```diff
+diff --git a/src/werkzeug/http.py b/src/werkzeug/http.py
+index b76d917..ef1db08 100644
+--- a/src/werkzeug/http.py
++++ b/src/werkzeug/http.py
+@@ -962,7 +962,7 @@ def parse_range_header(
+             if last_end < 0:
+                 return None
+             try:
+-                begin = _plain_int(item)
++                begin = -_plain_int(item[1:])
+             except ValueError:
+                 return None
+             end = None
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 5s</sub>
+
+### 💬 Copilot
+
+**Root cause:** The `_plain_int()` function (introduced for stricter validation) only accepts ASCII digits — it rejects `-` signs. But suffix-style byte ranges like `-5` were being passed directly to `_plain_int()`, causing a `ValueError` and making `parse_range_header` return `None`.
+
+**Fix:** Strip the leading `-` before passing to `_plain_int()`, then negate the result: `begin = -_plain_int(item[1:])`. This correctly parses the numeric part while preserving the negative sign needed for suffix ranges.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

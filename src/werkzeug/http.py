@@ -962,7 +962,7 @@ def parse_range_header(
             if last_end < 0:
                 return None
             try:
-                begin = _plain_int(item)
+                begin = -_plain_int(item[1:])
             except ValueError:
                 return None
             end = None
